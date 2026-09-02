@@ -1,0 +1,13 @@
+"use strict";
+const express = require("express");
+const authenticate = require("../../authentication/middleware/auth.middleware");
+const controller = require("../controllers/health.controller");
+const router = express.Router();
+router.use(authenticate);
+router.route("/vitals").post(controller.createVitalController).get(controller.getVitalsController);
+router.route("/vitals/:id").get(controller.getVitalByIdController).patch(controller.updateVitalController).delete(controller.deleteVitalController);
+router.route("/water/goal").post(controller.setWaterGoalController).get(controller.getWaterGoalController);
+router.post("/water/log", controller.addWaterLogController);
+router.get("/water/today", controller.getTodayWaterController);
+router.get("/water/history", controller.getWaterHistoryController);
+module.exports = router;

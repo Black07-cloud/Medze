@@ -1,0 +1,2 @@
+"use strict";
+const prisma = require("../../../config/prisma"); const { dietPlanListSelect, paginate } = require("./helpers"); const searchDietPlans = ({ query, ...params }) => paginate(prisma.dietPlan, { OR: [{ name: { contains: query, mode: "insensitive" } }, { goal: { contains: query, mode: "insensitive" } }, { description: { contains: query, mode: "insensitive" } }] }, params, { name: "asc" }, dietPlanListSelect); module.exports = { searchDietPlans };

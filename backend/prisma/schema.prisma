@@ -1,0 +1,483 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id String @id @default(cuid())
+
+  fullName String
+  email    String @unique
+  password String
+
+  phoneNumber String?
+
+  googleId String? @unique
+
+  profileImage String?
+
+  language String @default("en")
+
+  role Role @default(USER)
+
+  appointments Appointment[]
+  myMedicines  UserMedicine[]
+  vitals       Vital[]
+  waterGoal    WaterGoal?
+  waterLogs    WaterLog[]
+
+  // Emergency module relations
+  emergencyContacts EmergencyContact[]
+  sosHistories      SOSHistory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+enum HospitalType {
+  GOVERNMENT
+  PRIVATE
+  PHC
+  CLINIC
+  MEDICAL_COLLEGE
+}
+
+model Hospital {
+  id                  String        @id @default(cuid())
+
+  name                String
+  type                HospitalType
+
+  address             String
+  district            String
+  state               String
+  pincode             String
+
+  latitude            Float?
+  longitude           Float?
+
+  phone               String?
+  email               String?
+  website             String?
+
+  emergencyAvailable  Boolean       @default(false)
+  ambulanceAvailable  Boolean       @default(false)
+
+  openingTime         String?
+  closingTime         String?
+
+  image               String?
+
+  doctors             Doctor[]
+  appointments        Appointment[]
+
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+}
+
+model Doctor {
+  id              String    @id @default(cuid())
+  fullName        String
+  qualification   String
+  specialization  String
+  experience      Int
+  consultationFee Float
+  languages       String[]
+  phone           String?
+  email           String?
+  about           String?
+  profileImage    String?
+  isAvailable     Boolean   @default(true)
+  
+  hospitalId      String
+  hospital        Hospital  @relation(fields: [hospitalId], references: [id])
+  
+  appointments    Appointment[]
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  userId          String
+  hospitalId      String
+  doctorId        String
+  appointmentDate String
+  timeSlot        String
+  reason          String?
+  status          AppointmentStatus @default(PENDING)
+  
+  user            User              @relation(fields: [userId], references: [id])
+  hospital        Hospital          @relation(fields: [hospitalId], references: [id])
+  doctor          Doctor            @relation(fields: [doctorId], references: [id])
+  
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([doctorId, appointmentDate, timeSlot])
+}
+
+enum MedicineCategory {
+  ANTIBIOTIC
+  ANALGESIC
+  ANTIPYRETIC
+  ANTIHISTAMINE
+  ANTIDIABETIC
+  ANTIHYPERTENSIVE
+  ANTIFUNGAL
+  ANTIVIRAL
+  ANTACID
+  VITAMIN
+  RESPIRATORY
+  DERMATOLOGY
+  CARDIOLOGY
+  NEUROLOGY
+  GASTROENTEROLOGY
+  OTHER
+}
+
+model Medicine {
+  id                   String           @id @default(cuid())
+  name                 String
+  genericName          String
+  brandNames           String[]
+  category             MedicineCategory
+  description          String?
+  uses                 String[]
+  diseases             String[]
+  dosageInformation    String?
+  dosageForm           String?
+  strength             String?
+  beforeAfterFood      String?
+  sideEffects          String[]
+  warnings             String[]
+  contraindications    String[]
+  drugInteractions     String[]
+  pregnancy            String?
+  breastFeeding        String?
+  childrenUsage        String?
+  prescriptionRequired Boolean          @default(false)
+  storageInstructions  String?
+  manufacturer         String?
+  country              String?
+  image                String?
+  
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  userMedicines         UserMedicine[]
+}
+
+model UserMedicine {
+  id           String    @id @default(cuid())
+  userId       String
+  medicineId   String
+  dosage       String
+  frequency    String
+  instructions String?
+  startDate    DateTime  @db.Date
+  endDate      DateTime? @db.Date
+  isActive     Boolean   @default(true)
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  medicine    Medicine            @relation(fields: [medicineId], references: [id])
+  reminders   MedicineReminder[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId, isActive])
+  @@index([medicineId])
+}
+
+model MedicineReminder {
+  id             String       @id @default(cuid())
+  userMedicineId String
+  time           String
+  daysOfWeek     Int[]
+  isEnabled      Boolean      @default(true)
+
+  userMedicine   UserMedicine @relation(fields: [userMedicineId], references: [id], onDelete: Cascade)
+  histories      MedicineReminderHistory[]
+
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([userMedicineId])
+}
+
+enum MedicineReminderStatus {
+  TAKEN
+  SKIPPED
+}
+
+model MedicineReminderHistory {
+  id          String                 @id @default(cuid())
+  reminderId  String
+  scheduledDate DateTime             @db.Date
+  status      MedicineReminderStatus
+  recordedAt  DateTime               @default(now())
+
+  reminder    MedicineReminder       @relation(fields: [reminderId], references: [id], onDelete: Cascade)
+
+  @@unique([reminderId, scheduledDate])
+  @@index([scheduledDate])
+}
+
+model Vital {
+  id            String   @id @default(cuid())
+  userId        String
+  heightCm      Float?
+  weightKg      Float?
+  bmi           Float?
+  bloodPressure String?
+  bloodSugar    Float?
+  heartRate     Int?
+  oxygenLevel   Int?
+  temperature   Float?
+  recordedAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, recordedAt])
+}
+
+model WaterGoal {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  dailyGoalMl Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WaterLog {
+  id        String   @id @default(cuid())
+  userId    String
+  amountMl  Int
+  loggedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, loggedAt])
+}
+
+enum SchemeCategory {
+  HEALTH
+  INSURANCE
+  MATERNITY
+  CHILDCARE
+  SENIOR_CITIZEN
+  DISABILITY
+  MENTAL_HEALTH
+  OTHER
+}
+
+model GovernmentScheme {
+  id                  String         @id @default(cuid())
+  name                String
+  category            SchemeCategory
+  description         String
+  benefits            String[]
+  eligibility         String[]
+  requiredDocuments   String[]
+  applicationProcess  String?
+  website             String?
+  helpline            String?
+  state               String?
+  image               String?
+  isActive            Boolean        @default(true)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  @@index([isActive, category])
+  @@index([isActive, state])
+}
+
+enum FoodCategory {
+  FRUITS
+  VEGETABLES
+  GRAINS
+  PROTEIN
+  DAIRY
+  BEVERAGES
+  NUTS
+  SEAFOOD
+  FAST_FOOD
+  DESSERT
+  OTHER
+}
+
+model Food {
+  id             String       @id @default(cuid())
+  name           String
+  category       FoodCategory
+  description    String
+  calories       Float
+  protein        Float
+  carbohydrates  Float
+  fat            Float
+  fiber          Float
+  sugar          Float
+  sodium         Float
+  servingSize    String
+  benefits       String[]
+  recommendedFor String[]
+  avoidFor       String[]
+  image          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([category])
+  @@index([calories])
+}
+
+model DietPlan {
+  id           String   @id @default(cuid())
+  name         String
+  goal         String
+  description  String
+  breakfast    String[]
+  midMorning   String[]
+  lunch        String[]
+  eveningSnack String[]
+  dinner       String[]
+  dailyWater   Int
+  foodsToAvoid String[]
+  tips         String[]
+  image        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([goal])
+}
+
+model HealthTip {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  category    String
+  image       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}
+
+// -----------------------------
+// Health Education Module
+// -----------------------------
+
+enum EducationCategory {
+  WOMENS_CARE
+  CHILD_CARE
+  DIABETES_CARE
+  HEART_CARE
+  ELDER_CARE
+  MENTAL_HEALTH
+  RESPIRATORY_CARE
+  BONE_JOINT_CARE
+  EYE_CARE
+  DENTAL_CARE
+  SKIN_CARE
+  IMMUNITY_CARE
+  FITNESS_LIFESTYLE
+  SLEEP_CARE
+}
+
+model HealthArticle {
+  id                   String   @id @default(cuid())
+  title                String
+  category             EducationCategory
+  shortDescription     String
+  overview             String
+  content              String
+  symptoms             String[]
+  riskFactors          String[]
+  prevention           String[]
+  healthyDiet          String[]
+  lifestyleTips        String[]
+  warningSigns         String[]
+  faqs                 String[]
+  image                String?
+  estimatedReadingTime Int?
+
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([category])
+}
+
+// -----------------------------
+// Emergency Module (V1 + V2 ready)
+// -----------------------------
+
+enum SOSStatus {
+  TRIGGERED
+  SENT
+  CANCELLED
+  FAILED
+}
+
+model EmergencyContact {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  relationship String?
+  phoneNumber String
+  email       String?
+  isPrimary   Boolean  @default(false)
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sosHistories SOSHistory[]
+
+  @@index([userId])
+}
+
+model SOSHistory {
+  id                String    @id @default(cuid())
+  userId            String
+  contactId         String?
+  latitude          Float
+  longitude         Float
+  address           String?
+  message           String?
+  status            SOSStatus @default(TRIGGERED)
+  callTriggered     Boolean   @default(false)
+  smsTriggered      Boolean   @default(false)
+  whatsappTriggered Boolean   @default(false)
+  triggeredAt       DateTime  @default(now())
+
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contact           EmergencyContact? @relation(fields: [contactId], references: [id])
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([contactId])
+}

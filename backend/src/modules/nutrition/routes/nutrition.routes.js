@@ -1,0 +1,16 @@
+"use strict";
+const express = require("express");
+const c = require("../controllers/nutrition.controller");
+const router = express.Router();
+router.get("/search", c.searchFoodController);
+router.get("/filter", c.filterFoodController);
+router.get("/diet-plans/search", c.searchDietPlansController);
+router.get("/diet-plans/filter", c.filterDietPlansController);
+router.get("/diet-plans/:id", c.getDietPlanByIdController);
+router.get("/diet-plans", c.getDietPlansController);
+router.get("/tips/random", c.getRandomTipController);
+router.get("/tips/:id", c.getTipByIdController);
+router.get("/tips", c.getHealthTipsController);
+router.get("/:id", c.getFoodByIdController);
+router.get("/", c.getAllFoodsController);
+module.exports = router;
