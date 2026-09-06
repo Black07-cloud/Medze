@@ -9,12 +9,14 @@ import {
   Landmark,
   Siren,
   BookOpen,
+  Sparkles,
   User,
   Settings,
 } from "lucide-react";
 
 const menuItems = [
   { label: "Home", icon: Home, path: "/dashboard" },
+  { label: "AI Assistant", icon: Sparkles, path: "/ai-assistant" },
   { label: "Doctors", icon: Stethoscope, path: "/doctors" },
   { label: "Hospitals", icon: Hospital, path: "/hospitals" },
   { label: "Appointments", icon: CalendarDays, path: "/appointments" },
@@ -30,7 +32,7 @@ const menuItems = [
 
 function Sidebar() {
   return (
-    <aside className="fixed left-0 top-0 hidden h-screen w-64 border-r bg-white lg:block">
+    <aside className="fixed left-0 top-0 hidden h-screen w-64 overflow-y-auto border-r bg-white lg:block">
       <div className="flex h-16 items-center border-b px-6">
         <h1 className="text-2xl font-bold text-green-600">Medze</h1>
       </div>

@@ -25,6 +25,8 @@ import MedicineDetails from "./pages/medicines/MedicineDetails";
 import MyMedicines from "./pages/medicines/MyMedicines";
 import MedicineReminders from "./pages/medicines/MedicineReminders";
 import Schemes from "./pages/schemes/Schemes";
+import SchemeDetails from "./pages/schemes/SchemeDetails";
+import AIAssistant from "./pages/ai/AIAssistant";
 
 function App() {
   return (
@@ -38,6 +40,7 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/ai-assistant" element={<AIAssistant />} />
         </Route>
         <Route path="/health/vitals" element={<HealthVitals />} />
         <Route path="/health/water" element={<WaterTracker />} />
@@ -61,6 +64,8 @@ function App() {
         <Route path="/medicines/my" element={<MyMedicines />} />
         <Route path="/medicines/my/reminders" element={<MedicineReminders />} />
         <Route path="/schemes" element={<Schemes />} />
+        <Route path="/schemes/:id" element={<SchemeDetails />} />
+        
       </Routes>
     </BrowserRouter>
   );

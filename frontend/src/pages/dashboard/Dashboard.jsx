@@ -46,7 +46,7 @@ const quickActions = [
   {
     title: "AI Assistant",
     icon: Sparkles,
-    path: "/ai",
+    path: "/ai-assistant",
   },
   {
     title: "Find Doctor",
@@ -909,7 +909,6 @@ function Dashboard() {
                 )}
               </div>
             )}
-            
           </section>
 
           {/* ---------------------------------------------------------------- */}
@@ -1056,8 +1055,6 @@ function Dashboard() {
             </button>
           </section>
         </div>
-
-     
 
         {/* ---------------------------------------------------------------- */}
         {/* Care Programs                                                    */}
